@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="../tests/MentorDeEstudos.UnitTests/MentorDeEstudos.UnitTests.csproj" />
+  <Project Path="MentorDeEstudos.Api/MentorDeEstudos.Api.csproj" />
+  <Project Path="MentorDeEstudos.Application/MentorDeEstudos.Application.csproj" />
+  <Project Path="MentorDeEstudos.Domain/MentorDeEstudos.Domain.csproj" />
+  <Project Path="MentorDeEstudos.Infra/MentorDeEstudos.Infra.csproj" />
+</Solution>

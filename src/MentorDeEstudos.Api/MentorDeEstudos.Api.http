@@ -1,0 +1,6 @@
+@MentorDeEstudos.Api_HostAddress = http://localhost:5275
+
+GET {{MentorDeEstudos.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
