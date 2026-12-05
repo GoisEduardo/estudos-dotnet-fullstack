@@ -14,6 +14,7 @@ Espelha três serviços genéricos: **ServicoLeituraCache** (leitura e cache), *
 - [ ] CI/CD: GitHub Actions (dev → homolog → prod) com infra as code (Terraform/OpenTofu).
 - [ ] Banco de observabilidade: PostgreSQL dedicado para errors/exceptions + queries de auditoria.
 - [ ] Frontend (semana 14): Vue 3 + Vuetify + Pinia + Vite, consumindo a API versionada.
+- [x] **Database Migrations**: Liquibase com YAML (changelog versionado), zero inserts diretos no banco — tudo via código rastreável.
 
 ## Sessão de 1 hora
 | Min | Atividade |
@@ -44,7 +45,8 @@ Cada fase só está completa quando:
 - [ ] Contract tests para `IChatClient` e `IFilaMensagens` (fake implementations)
 - [ ] **CI/CD**: GitHub Actions pipeline inicial (build → test → docker build → push ghcr.io)
 - [ ] **Infra as Code**: OpenTofu/Terraform para provisionar dev (local via compose), homolog, prod
-- [ ] Primeiro ADR: estrutura de camadas + versionamento de API + estratégia CI/CD + observabilidade DB
+- [ ] **Liquibase YAML**: setup inicial (`liquibase.yml`, `changelog/main.yaml`, `changelog/changes/`) + `update` no startup + rollback testado
+- [ ] Primeiro ADR: estrutura de camadas + versionamento de API + estratégia CI/CD + observabilidade DB + **database migrations strategy**
 
 ### Semanas 2-3: Fase 1, autenticação
 - [ ] Realm e clients no Keycloak (usuário aluno e client de serviço)
@@ -54,6 +56,7 @@ Cada fase só está completa quando:
 - [ ] Observabilidade: traces no fluxo de autenticação + logs estruturados + **erros/exceptions no Postgres Observabilidade**
 - [ ] Micro-benchmark k6: latência de validação JWT (P99 < 50ms)
 - [ ] **Pipeline dev → homolog**: deploy automático em homolog após merge em main
+- [ ] **Liquibase**: changelogs para tabelas de auditoria auth (`auth_audit`, `logs_auth`) + `update` no CI
 - [ ] ADR: autorização por recurso + estratégia de cache de token + error logging
 
 ### Semana 4: Fase 2, segredos
@@ -63,6 +66,7 @@ Cada fase só está completa quando:
 - [ ] Rotação de senha: conexões existentes não quebram (pool + retry)
 - [ ] Observabilidade: traces na leitura de segredos + métricas de rotação + **auditoria de acesso a segredos no Postgres Observabilidade**
 - [ ] **Pipeline: promoção homolog → prod manual (approval gate)**
+- [ ] **Liquibase**: changelog para tabela `secrets_audit` (particionada mensal) + índices
 - [ ] ADR: onde ficam segredos, rotação e por quê + estratégia de ambientes
 
 ### Semanas 5-6: Fase 3, Progresso
@@ -75,6 +79,7 @@ Cada fase só está completa quando:
 - [ ] Decisão do LLM tomada ao fim da semana 6 (critérios: custo/1k tokens, latência P99, JSON schema, streaming, local)
 - [ ] **Observabilidade: métricas de cache (hit/miss/latência) no Postgres Observabilidade**
 - [ ] **Pipeline: testes de integração rodando em homolog antes de promover**
+- [ ] **Liquibase**: changelogs para `cursos`, `indicadores`, `cache_metrics` (particionada) + seed data via changeset
 - [ ] ADR: estratégia de cache dois níveis + escolha do LLM + métricas de observabilidade
 
 ### Semanas 7-8: Fase 4, correção assíncrona
@@ -89,6 +94,7 @@ Cada fase só está completa quando:
 - [ ] Micro-benchmark k6: throughput fila, latência worker P99
 - [ ] **Observabilidade: métricas de fila (lag, throughput, DLQ rate) + traces worker → LLM no Postgres Observabilidade**
 - [ ] **Pipeline: canary deploy em prod (10% tráfego) com rollback automático em erro rate > 1%**
+- [ ] **Liquibase**: changelogs para `correcoes`, `queue_metrics`, `worker_traces` + JSON schema validation constraint
 - [ ] ADR: idempotência, DLQ, segurança do webhook + estratégia de deploy
 
 ### Semana 9: Fase 5, segundo broker
@@ -98,6 +104,7 @@ Cada fase só está completa quando:
 - [ ] Micro-benchmark k6: comparação RabbitMQ vs SQS (latência, throughput, custo)
 - [ ] **Observabilidade: métricas comparativas por broker no Postgres Observabilidade**
 - [ ] **Pipeline: feature flag controla broker ativo por ambiente (dev=RabbitMQ, homolog=SQS, prod=config)**
+- [ ] **Liquibase**: changelog para tabela `feature_flags` (se não usar Unleash/Flagd externo)
 - [ ] ADR comparando RabbitMQ e SQS (entrega, ordem, DLQ, custo, operação, vendor lock-in) + feature flags
 
 ### Semanas 10-11: Fase 6, Tutor RAG
@@ -111,6 +118,7 @@ Cada fase só está completa quando:
 - [ ] Conjunto dourado inicial: 20 perguntas com respostas esperadas
 - [ ] **Observabilidade: traces RAG (retrieval + generation), métricas de qualidade (NDCG@10) no Postgres Observabilidade**
 - [ ] **Pipeline: testes de qualidade (golden set) como gate de deploy em homolog**
+- [ ] **Liquibase**: changelogs para `document_chunks` (pgvector + HNSW index), `conversations`, `messages`, `rag_traces`, `rag_quality` + `golden_set` seed
 - [ ] ADR: estratégia de chunking + classificação de pergunta + avaliação contínua
 
 ### Semana 12: Fase 7, qualidade
@@ -120,6 +128,7 @@ Cada fase só está completa quando:
 - [ ] Dashboards Grafana: latência P50/P99, error rate, throughput por endpoint + **SLOs definidos (ex: 99.9% requests < 500ms)**
 - [ ] **Observabilidade: alertas (Prometheus Alertmanager) → webhook/email para SLO breach**
 - [ ] **Pipeline: performance budget no CI (falha se P99 regressa > 10%)**
+- [ ] **Liquibase**: changelogs para `slo_definitions`, `alert_rules`, `error_budget_burn` (se persistir no banco)
 - [ ] ADR final: o que aprendi, o que faria diferente, decisões técnicas principais + SLOs
 
 ### Semana 13: Buffer / Polimento (reserva)
@@ -139,6 +148,7 @@ Cada fase só está completa quando:
 - [ ] **Observabilidade frontend**: OpenTelemetry Web (traces navegação, erros JS, Web Vitals) → Postgres Observabilidade
 - [ ] **Pipeline frontend**: build → test (Vitest + Playwright) → docker build → deploy (NGINX static) dev/homolog/prod
 - [ ] **Contract tests frontend-backend**: Pact ou similar para validar API `v1`
+- [ ] **Liquibase**: changelogs para `frontend_traces`, `frontend_errors`, `web_vitals` (particionadas por mês)
 - [ ] ADR: decisões de arquitetura frontend (state management, streaming, auth, observabilidade)
 
 ## Revisão de domingo (15 min)
@@ -165,7 +175,7 @@ Releia as anotações da semana e escolha as 3 coisas da próxima.
 - [ ] **Feature Flags avançado**: Unleash ou Flagd para rollout progressivo, kill switches
 - [ ] **API Gateway**: Kong/Traefik/Ocelot para rate limiting, auth centralizado, transformação
 - [ ] **Service Mesh**: Linkerd/Istio (mTLS, retries, observabilidade automática) — se for para k8s
-- [ ] **Database migration**: Flyway/Liquibase versionado no CI (hoje só Entity Framework migrations)
+- [ ] **Liquibase avançado**: snapshot/rollback automático no CI, drift detection, per-environment contexts
 - [ ] **Backup/Restore drill**: teste trimestral de restore do Postgres Observabilidade + app DB
 - [ ] **Cost tracking**: OpenCost (k8s) ou tagging AWS/GCP + dashboard custo por serviço/ambiente
 - [ ] **Security scanning**: Trivy/Snyk no CI (container, deps, IaC), SAST (Semgrep/CodeQL)
