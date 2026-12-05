@@ -508,7 +508,6 @@ MIT — uso livre para estudo, portfólio, referência.
 **Eduardo Gois** — Engenheiro de Software focado em backend .NET, sistemas distribuídos, observabilidade e engenharia de plataforma.
 
 - GitHub: [@GoisEduardo](https://github.com/GoisEduardo)
-- LinkedIn: [linkedin.com/in/goiseduardo](https://linkedin.com/in/goiseduardo)
 
 ---
 
