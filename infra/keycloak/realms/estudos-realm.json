@@ -1,0 +1,113 @@
+{
+  "realm": "estudos",
+  "enabled": true,
+  "displayName": "Estudos .NET Fullstack",
+  "displayNameHtml": "<strong>Estudos .NET Fullstack</strong>",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "maxFailureWaitSeconds": 900,
+  "minimumQuickLoginWaitSeconds": 60,
+  "waitIncrementSeconds": 60,
+  "quickLoginCheckMilliSeconds": 1000,
+  "maxDeltaTimeSeconds": 43200,
+  "failureFactor": 30,
+  "defaultRoles": ["user", "offline_access", "uma_authorization"],
+  "requiredCredentials": ["password"],
+  "roles": {
+    "realm": [
+      { "name": "admin", "description": "Administrador total", "composite": false, "clientRole": false },
+      { "name": "user", "description": "Usuário padrão", "composite": false, "clientRole": false },
+      { "name": "tutor", "description": "Tutor/Instrutor", "composite": false, "clientRole": false }
+    ],
+    "client": {}
+  },
+  "groups": [],
+  "clients": [
+    {
+      "clientId": "api",
+      "name": "API Backend",
+      "description": "Client para validação de tokens JWT",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "api-secret-change-in-production",
+      "redirectUris": ["http://localhost:3000/*", "http://localhost:5000/*"],
+      "webOrigins": ["http://localhost:3000", "http://localhost:5000"],
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "serviceAccountsEnabled": true,
+      "authorizationServicesEnabled": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "attributes": {
+        "access.token.lifespan": "900",
+        "refresh.token.max.reuse": "0"
+      },
+      "defaultClientScopes": ["profile", "email", "roles"],
+      "optionalClientScopes": ["offline_access"]
+    },
+    {
+      "clientId": "frontend",
+      "name": "Frontend Vue 3",
+      "description": "SPA Vue 3 com PKCE",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "frontend-secret-change-in-production",
+      "redirectUris": ["http://localhost:5173/*", "http://localhost:3000/*"],
+      "webOrigins": ["http://localhost:5173", "http://localhost:3000"],
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "serviceAccountsEnabled": false,
+      "authorizationServicesEnabled": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "access.token.lifespan": "900"
+      },
+      "defaultClientScopes": ["profile", "email"],
+      "optionalClientScopes": ["offline_access"]
+    }
+  ],
+  "identityProviders": [],
+  "authenticationFlows": [
+    {
+      "alias": "browser",
+      "description": "Browser based authentication",
+      "providerId": "auth-flow",
+      "topLevel": true,
+      "builtIn": true,
+      "authenticationExecutions": [
+        { "authenticator": "auth-cookie", "requirement": "ALTERNATIVE" },
+        {
+          "authenticator": "auth-spnego", "requirement": "DISABLED"
+        },
+        {
+          "authenticator": "identity-provider-redirector", "requirement": "ALTERNATIVE"
+        },
+        {
+          "authenticator": "auth-username-password-form", "requirement": "REQUIRED"
+        },
+        {
+          "authenticator": "auth-otp-form", "requirement": "CONDITIONAL"
+        }
+      ]
+    }
+  ],
+  "eventsListeners": ["jboss-logging"],
+  "enabledEventTypes": [
+    "LOGIN", "LOGIN_ERROR", "REGISTER", "REGISTER_ERROR",
+    "LOGOUT", "LOGOUT_ERROR", "CODE_TO_TOKEN_ERROR",
+    "CLIENT_LOGIN", "CLIENT_LOGIN_ERROR", "TOKEN_REFRESH",
+    "TOKEN_REFRESH_ERROR", "GRANT_REVOKED"
+  ],
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": true
+}
