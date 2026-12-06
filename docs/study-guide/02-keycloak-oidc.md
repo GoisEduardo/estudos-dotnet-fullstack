@@ -190,6 +190,15 @@ curl -X POST http://localhost:8080/realms/estudos/protocol/openid-connect/token 
 curl -H "Authorization: Bearer <access_token>" http://localhost:5000/auth/me
 ```
 
+## Admin Bootstrap (Keycloak 24.x)
+
+> **Variáveis corretas:**
+> ```yaml
+> KEYCLOAK_ADMIN: admin
+> KEYCLOAK_ADMIN_PASSWORD: admin123
+> ```
+> **NÃO use** `KC_BOOTSTRAP_ADMIN_USER` / `KC_BOOTSTRAP_ADMIN_PASSWORD` — não funcionam no Keycloak 24.x.
+
 ## Criar Usuário de Teste (via Admin Console)
 
 1. Acesse `http://localhost:8080/admin` → Realm `estudos`

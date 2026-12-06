@@ -65,6 +65,15 @@ docker exec estudos-redis redis-cli ping
 # PONG
 ```
 
+## Keycloak — Admin Bootstrap (Importante!)
+
+> **Variáveis corretas (Keycloak 24.x):**
+> ```yaml
+> KEYCLOAK_ADMIN: admin
+> KEYCLOAK_ADMIN_PASSWORD: admin123
+> ```
+> **NÃO use** `KC_BOOTSTRAP_ADMIN_USER` / `KC_BOOTSTRAP_ADMIN_PASSWORD` — não funcionam no Keycloak 24.x.
+
 ## Criar Usuário de Teste no Keycloak
 
 1. Acesse: http://localhost:8080/admin (admin / **admin123**)
