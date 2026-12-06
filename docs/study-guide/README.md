@@ -61,6 +61,7 @@ Guia de estudos organizado por tópico para acompanhar o projeto de 14 semanas.
 | 12 | k6, Grafana, SLOs | `15-load-testing-slos.md` |
 | 13 | Runbook, Documentação Viva | `16-runbook-docs.md` |
 | 14 | Vue 3 + Vuetify + Pinia + Pact | `17-frontend-vue-pact.md` |
+| Debug | Keycloak Bootstrap Debug Process | `05-debugging-keycloak-bootstrap.md` |
 
 ---
 
